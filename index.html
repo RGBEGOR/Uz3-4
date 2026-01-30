@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Наука и культура в эпоху мангытов</title>
+  <link rel="shortcut icon" href="img/ico.png" type="images/png">
+  <style>
+    :root{
+      --bg:#0f1b2b;
+      --card:#13243a;
+      --text:#eaf0f8;
+      --muted:#b7c3d6;
+      --gold:#d4af37;
+      --shadow:0 8px 22px rgba(0,0,0,.35);
+      --line: rgba(212,175,55,.35);
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family:"Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      margin:0; padding:0;
+      background:url('./img/BG.png') no-repeat center/cover fixed;
+      background-color:var(--bg);
+      color:var(--text);
+    }
+    header{
+      background-color:var(--bg);
+      color:#fff;
+      padding:20px; text-align:center; margin-bottom:20px;
+      border-bottom:1px solid var(--line);
+    }
+    header img{ width:65px; margin-right:10px; vertical-align:middle; }
+    header h1{ display:inline-block; font-size:24px; margin:0; }
+
+    .container{
+      padding:20px; max-width:900px; margin:0 auto;
+      background:var(--card); border-radius:10px; box-shadow:var(--shadow);
+      animation:slideIn 1s ease-in-out;
+      border:1px solid rgba(255,255,255,.06);
+      backdrop-filter: blur(6px);
+    }
+    p{ font-size:18px; color:var(--text); line-height:1.45; }
+    h2{ color:#fff; margin-top:20px; font-size:25px; position:relative; }
+    h2::after{
+      content:""; display:block; height:3px; width:84px; margin-top:8px;
+      background:linear-gradient(90deg, transparent, var(--gold), transparent);
+      border-radius:999px;
+    }
+
+    .image-container{ text-align:center; margin:20px 0; }
+    .image-container img{
+      max-width:100%; height:auto; border-radius:10px;
+      transition:transform .3s ease, box-shadow .3s ease;
+      box-shadow:0 6px 16px rgba(0,0,0,.35);
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .image-container img:hover{ transform:scale(1.04); box-shadow:0 14px 28px rgba(0,0,0,.45); }
+    .caption{ margin-top:10px; font-size:14px; color:var(--muted); }
+
+    .fade-in{ animation:fadeIn 1.6s ease-in-out; }
+    @keyframes fadeIn{ from{opacity:0} to{opacity:1} }
+    @keyframes slideIn{ from{ transform:translateY(50px); opacity:0 } to{ transform:translateY(0); opacity:1 } }
+
+    /* ===== Важное (hover/тап) ===== */
+    .mark{
+      position:relative;
+      display:inline;
+      padding:0 .2em;
+      border-radius:8px;
+      cursor:help;
+      background:rgba(212,175,55,.08);
+      box-shadow: inset 0 0 0 1px rgba(212,175,55,.22);
+      transition:filter .15s ease, background .15s ease, box-shadow .15s ease;
+    }
+    .mark:hover{
+      filter:brightness(1.08);
+      background:rgba(212,175,55,.12);
+      box-shadow: inset 0 0 0 1px rgba(212,175,55,.35);
+    }
+
+    .term-popover{
+      position:fixed;
+      z-index:9999;
+      width:min(440px, calc(100vw - 28px));
+      background:rgba(10,18,30,.92);
+      border:1px solid rgba(212,175,55,.45);
+      box-shadow:0 18px 50px rgba(0,0,0,.55);
+      border-radius:12px;
+      padding:12px 12px 10px;
+      backdrop-filter: blur(10px);
+      display:none;
+      transform: translateY(6px);
+      opacity:0;
+      transition:opacity .14s ease, transform .14s ease;
+    }
+    .term-popover.show{
+      display:block;
+      opacity:1;
+      transform: translateY(0);
+    }
+    .term-popover .t-title{
+      font-weight:800;
+      color:#fff;
+      font-size:15px;
+      margin:0 0 6px 0;
+      letter-spacing:.2px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .term-popover .t-badge{
+      font-size:12px;
+      color:var(--gold);
+      border:1px solid rgba(212,175,55,.35);
+      padding:2px 8px;
+      border-radius:999px;
+      background:rgba(212,175,55,.08);
+      white-space:nowrap;
+    }
+    .term-popover .t-desc{
+      margin:0;
+      font-size:14px;
+      line-height:1.35;
+      color:rgba(234,240,248,.92);
+    }
+    .term-popover .t-hint{
+      margin-top:8px;
+      font-size:12px;
+      color:rgba(183,195,214,.9);
+      border-top:1px solid rgba(255,255,255,.08);
+      padding-top:8px;
+    }
+
+    /* ===== Компактные карточки ===== */
+    .cards{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:12px;
+      margin-top:14px;
+    }
+    .mini{
+      background:rgba(15,27,43,.35);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:12px;
+      padding:12px;
+      box-shadow:0 10px 22px rgba(0,0,0,.22);
+    }
+    .mini .k{ font-size:12px; color:rgba(183,195,214,.92); text-transform:uppercase; letter-spacing:.7px; }
+    .mini .v{ margin-top:6px; font-size:14px; line-height:1.35; color:rgba(234,240,248,.95); }
+    .mini .v strong{ color:#fff; }
+
+    /* ===== Мини-таймлайн ===== */
+    .mini-timeline{
+      margin-top:16px;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:12px;
+      padding:14px;
+      background:rgba(15,27,43,.35);
+      box-shadow:0 10px 26px rgba(0,0,0,.25);
+    }
+    .mini-timeline .tl-row{
+      display:grid;
+      grid-template-columns: 100px 14px 1fr;
+      gap:12px;
+      align-items:start;
+      padding:8px 0;
+    }
+    .mini-timeline .tl-row + .tl-row{ border-top:1px solid rgba(255,255,255,.06); }
+    .mini-timeline .tl-year{ font-weight:800; color:#fff; font-size:14px; letter-spacing:.3px; opacity:.95; }
+    .mini-timeline .tl-dot{
+      width:10px; height:10px; border-radius:999px;
+      margin-top:3px; background:var(--gold);
+      box-shadow:0 0 0 4px rgba(212,175,55,.14);
+    }
+    .mini-timeline .tl-text{ color:rgba(234,240,248,.92); font-size:14px; line-height:1.35; }
+    .mini-timeline .tl-text strong{ color:#fff; }
+    .mini-timeline .tl-note{
+      margin-top:10px;
+      font-size:12px;
+      color:rgba(183,195,214,.9);
+      border-top:1px solid rgba(255,255,255,.08);
+      padding-top:10px;
+    }
+
+    /* ===== Термины блок ===== */
+    .terms{
+      margin-top:14px;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:12px;
+      padding:14px;
+      background:rgba(15,27,43,.35);
+      box-shadow:0 10px 26px rgba(0,0,0,.22);
+    }
+    .terms ul{ margin:10px 0 0 0; padding-left:18px; }
+    .terms li{ margin:8px 0; color:rgba(234,240,248,.92); }
+    .terms b{ color:#fff; }
+
+    footer{
+      padding:14px;
+      background-color:var(--bg);
+      color:#fff;
+      margin-top:20px;
+      border-top:1px solid var(--line);
+    }
+    .footer-inner{
+      max-width:900px;
+      margin:0 auto;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:12px;
+    }
+    .footer-text{
+      text-align:center;
+      font-size:14px;
+      color:rgba(234,240,248,.92);
+    }
+
+    @media (max-width: 920px){
+      .cards{ grid-template-columns: 1fr; }
+    }
+    @media (max-width: 740px){
+      p{ font-size:17px; }
+      .mini-timeline .tl-row{ grid-template-columns: 92px 14px 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="./img/LOGO.png" alt="Логотип" title="Логотип">
+    <h1>3.8. Наука и культура в период Мангытов</h1>
+  </header>
+
+  <div class="container">
+
+    <section>
+      <h2>Общая картина</h2>
+      <p>
+        В эпоху мангытов <span class="mark" data-title="Главная проблема">крупных научных прорывов было мало</span>.
+        Медресе строились и продолжали работать, но их программы всё сильнее отставали от мировых достижений:
+        отсутствовали современные знания и связь с европейскими научными открытиями.
+      </p>
+
+      <div class="cards">
+        <div class="mini">
+          <div class="k">Наука</div>
+          <div class="v">Достижения ограничены, <strong>уровень образования отставал</strong>.</div>
+        </div>
+        <div class="mini">
+          <div class="k">Образование</div>
+          <div class="v">Медресе действуют, но <strong>слабая обновляемость знаний</strong>.</div>
+        </div>
+        <div class="mini">
+          <div class="k">Культура</div>
+          <div class="v">Сильнее проявилась в <strong>архитектуре и исторической литературе</strong>.</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Мировая наука XVII–XVIII веков</h2>
+      <p>
+        В Европе XVII–XVIII вв. быстрый рост точных наук связан с именами
+        <span class="mark" data-title="Исаак Ньютон (1643–1727)">И. Ньютона</span> и
+        <span class="mark" data-title="Готфрид Вильгельм Лейбниц (1646–1716)">Г. В. Лейбница</span>.
+        Ньютон сформулировал законы всемирного тяготения и механики, изучал свет и в 1671 году создал
+        <span class="mark" data-title="Техника и наблюдения">зеркальный телескоп</span>, улучшивший наблюдения небесных тел.
+      </p>
+      <p>
+        Эти достижения показывают разницу: когда знания обновляются и распространяются, они ускоряют технику,
+        образование и развитие государств.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K1.png" alt="Мировая наука" title="Ньютон и научная революция">
+        <div class="caption">XVII–XVIII века: наука становится двигателем техники и экономики</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Архитектура и строительство</h2>
+      <p>
+        В культуре эпохи мангытов заметны <span class="mark" data-title="Что действительно развивалось">строительство и архитектура</span>.
+        Упоминаются сооружения: медресе эмира Хайдара в Самарканде; ханака Шейха Джалола в Бухаре;
+        мечеть Халифы Худойдода; медресе Рахмонкула, Эрназара элчи, Турсунджана; ансамбль <span class="mark" data-title="Чор-Минор">Чор-Минор</span>.
+        В Карши медресе строилось даже «на средства женщины по имени Гули», торговавшей молоком — редкий пример общественной инициативы.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K2.png" alt="Архитектура" title="Архитектура и медресе">
+        <div class="caption">Медресе, мечети, комплексы: культурный “якорь” эпохи</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Исторические и медицинские труды</h2>
+      <p>
+        По источникам в первой половине XIX века в Бухаре действовали сотни мечетей и медресе,
+        а также создавались труды по истории, литературе и медицине.
+        Среди исторических работ упоминаются: «Тухфат аль-хоний», «Тарихи Амир Хайдар»,
+        «Фатхномаи султоний», «Краткая история династии Мангытов», «Поминание узбекских правителей» и др.
+        Писались комментарии к медицинскому труду «Мизан ат-тибб».
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K3.png" alt="Книги и труды" title="Исторические и медицинские труды">
+        <div class="caption">История и медицина: сохранение традиции книжной культуры</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Шахмурад и Хайдар: рост внимания к знаниям</h2>
+      <p>
+        При эмире <span class="mark" data-title="Шахмурад (1785–1800)">Шахмураде</span> и эмире
+        <span class="mark" data-title="Хайдар (1800–1826)">Хайдаре</span> интерес к науке усилился.
+        Шахмурад, по преданию, много времени проводил в медресе Мир-Араб, занимаясь исследованиями,
+        и был известен как «Амири Джаннатмакон».
+      </p>
+      <p>
+        Самарканд в его время переживал упадок, и потому был <span class="mark" data-title="Городская политика">перестроен и оживлён</span>:
+        создавались кварталы (махалли), переселялись семьи из восточных регионов, что улучшало экономическое и культурное положение города.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K4.png" alt="Самарканд" title="Самарканд и обновление">
+        <div class="caption">Городское возрождение: переселения, кварталы, инфраструктура</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Комплекс Халифы Худойдода (пример ансамбля)</h2>
+      <p>
+        Комплекс включает медресе, мечеть, двор, сардобу и кладбище.
+        В описаниях встречаются детали: каменная ханака, медресе с кельями, отдельные вакфы на здания,
+        двусторонний вход, небольшой минарет для азана, айваны на резных колоннах, керамические плитки на фасаде.
+        Это пример того, как культура проявлялась через <span class="mark" data-title="Материальное наследие">архитектурные ансамбли</span>.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K5.png" alt="Комплекс Халифы Худойдода" title="Архитектурный комплекс">
+        <div class="caption">Ансамбль: религиозные, учебные и мемориальные сооружения в одном комплексе</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Торгово-городская архитектура: Чорсу и Чор-Минор</h2>
+      <p>
+        В Самарканде эмир Шахмурад построил <span class="mark" data-title="Чорсу / Токи мусаддас">Чорсу</span> —
+        крытый рынок в центре города, ориентированный на основные улицы. Он находился на перекрёстке дорог,
+        связывающих Самарканд, Ташкент, Бухару и Шахрисабз, и работал как торговый комплекс.
+      </p>
+      <p>
+        В Бухаре известен <span class="mark" data-title="Чор-Минор (1807)">Чор-Минор</span> — комплекс с четырьмя минаретами
+        (входная группа), мечетью, одноэтажным медресе и двором. В разные периоды он служил местом молитвы,
+        обучения и пристанищем для путешественников.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K6.png" alt="Чорсу и Чор-Минор" title="Торговля и архитектура">
+        <div class="caption">Городская культура: рынок, медресе, мечеть — функции переплетены</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Мини-таймлайн (очень кратко)</h2>
+      <div class="mini-timeline" aria-label="Мини-таймлайн темы §16">
+        <div class="tl-row">
+          <div class="tl-year">XVII–XVIII</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Европа:</strong> научная революция, рост точных наук (Ньютон, Лейбниц).</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">1785–1800</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Шахмурад:</strong> усиление внимания к знаниям; оживление Самарканда.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">1800–1826</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Хайдар:</strong> строительство и поддержка культурной среды.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">1807</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Чор-Минор:</strong> архитектурный комплекс в Бухаре.</div>
+        </div>
+        <div class="tl-note">
+          Итог: в регионе сильнее заметна <strong>архитектура и традиционная книжность</strong>, а научная модернизация шла слабее, чем в Европе.
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Термины</h2>
+      <div class="terms">
+        <ul>
+          <li><b>Чорсу</b> — «четыре дороги»; крытый рынок на перекрёстке городских путей.</li>
+          <li><b>Тим</b> — крытый рынок/торговая галерея под сводом или куполом.</li>
+          <li><b>Регистан</b> — «песчаное место»; центральная площадь города, часто центр общественной жизни.</li>
+          <li><b>Махалля</b> — городской квартал (общинная единица).</li>
+          <li><b>Вакф</b> — имущество/земля, закреплённые на постоянное содержание религиозных и общественных учреждений.</li>
+          <li><b>Айван</b> — крытая веранда/галерея на колоннах.</li>
+          <li><b>Сардоба</b> — водохранилище (часто купольное), важное для городского водоснабжения.</li>
+        </ul>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="term-popover" id="termPopover" role="dialog" aria-hidden="true">
+    <div class="t-title">
+      <span id="tpTitle">Важно</span>
+      <span class="t-badge" id="tpBadge">Понимание</span>
+    </div>
+    <p class="t-desc" id="tpDesc"></p>
+    <div class="t-hint" id="tpHint">Наведи на выделенное: подсказка. На телефоне: тап.</div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-text">
+        &copy; 2026 Leader IT — Наука и культура в период Мангытов
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function(){
+      const pop = document.getElementById('termPopover');
+      const tpTitle = document.getElementById('tpTitle');
+      const tpDesc  = document.getElementById('tpDesc');
+      const tpBadge = document.getElementById('tpBadge');
+
+      const DESC_MAP = {
+        "Главная проблема": "При сохранении медресе и традиционной учёности учебные программы плохо обновлялись, поэтому знания отставали от мирового уровня.",
+        "Техника и наблюдения": "Инструменты (телескопы, измерения, эксперименты) ускоряют накопление знаний и дают рывок в технологиях.",
+        "Что действительно развивалось": "Архитектура — главный вид культурных достижений: медресе, мечети, рынки, ансамбли.",
+        "Материальное наследие": "Культура эпохи хорошо видна по зданиям и ансамблям: они сохраняются и работают как памятники и пространства жизни.",
+        "Чорсу / Токи мусаддас": "Крытый рынок в центре Самарканда, ориентированный на главные улицы; торговля — часть городской культуры.",
+        "Чор-Минор": "Комплекс в Бухаре (1807): входная группа с 4 минаретами + мечеть, медресе и двор."
+      };
+
+      let hideTimer = null;
+      let lockedByTap = false;
+
+      function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+      function placePopoverNear(el){
+        const r = el.getBoundingClientRect();
+        const pad = 10;
+        // Для корректного clamp нужен offsetWidth/offsetHeight после display:block
+        const desiredX = r.left + Math.min(r.width, 140) + 10;
+        const desiredY = r.top + r.height + 10;
+        pop.style.left = clamp(desiredX, pad, window.innerWidth - pop.offsetWidth - pad) + 'px';
+        pop.style.top  = clamp(desiredY, pad, window.innerHeight - pop.offsetHeight - pad) + 'px';
+      }
+
+      function showFor(el){
+        if (!el) return;
+        const title = el.getAttribute('data-title') || "Важно";
+        tpTitle.textContent = title;
+        tpBadge.textContent = "Понимание";
+        tpDesc.textContent  = DESC_MAP[title] || "Ключевой смысл: культура проявилась сильнее всего в архитектуре и традиционной книжности, а научная модернизация шла слабее, чем в Европе.";
+        pop.style.display = 'block';
+        placePopoverNear(el);
+        pop.classList.add('show');
+        pop.setAttribute('aria-hidden', 'false');
+      }
+
+      function hide(){
+        pop.classList.remove('show');
+        pop.setAttribute('aria-hidden', 'true');
+        setTimeout(() => {
+          if (!pop.classList.contains('show')) pop.style.display = 'none';
+        }, 140);
+      }
+
+      function scheduleHide(){
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => {
+          if (!lockedByTap) hide();
+        }, 120);
+      }
+
+      document.querySelectorAll('.mark').forEach(el => {
+        el.addEventListener('mouseenter', () => {
+          lockedByTap = false;
+          clearTimeout(hideTimer);
+          showFor(el);
+        });
+        el.addEventListener('mouseleave', () => scheduleHide());
+      });
+
+      pop.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+      pop.addEventListener('mouseleave', () => scheduleHide());
+
+      document.addEventListener('touchstart', (e) => {
+        const t = e.target.closest && e.target.closest('.mark');
+        if (t){
+          if (pop.classList.contains('show')) {
+            lockedByTap = false;
+            hide();
+          } else {
+            lockedByTap = true;
+            showFor(t);
+          }
+        } else {
+          lockedByTap = false;
+          hide();
+        }
+      }, {passive:true});
+
+      window.addEventListener('scroll', () => { lockedByTap = false; hide(); }, {passive:true});
+      window.addEventListener('resize', () => { lockedByTap = false; hide(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape'){ lockedByTap = false; hide(); }
+      });
+    })();
+  </script>
+</body>
+</html>
